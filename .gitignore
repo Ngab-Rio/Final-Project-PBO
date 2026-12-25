@@ -1,0 +1,30 @@
+# NetBeans
+/nbproject/private/
+
+# Build output
+/build/
+/dist/
+
+# Environment configuration
+.env
+.env.*
+!.env.example
+
+# Java compiled files
+*.class
+
+# IDE files
+*.iml
+.idea/
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
