@@ -1,10 +1,19 @@
 package pkgfinal.project;
 
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import pkgfinal.project.dao.LaporanDao;
 import pkgfinal.project.dao.PenjualanDao;
@@ -27,10 +36,6 @@ public class FormLaporan extends javax.swing.JFrame {
     public FormLaporan() {
         initComponents();
         setLocationRelativeTo(null);
-        lblTitle.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 16));
-        lblCount.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 12));
-        lblTotal.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 12));
-        lblAverage.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 12));
 
         transactionModel = new DefaultTableModel(
                 new Object[]{"ID", "Tanggal", "Pelanggan", "Jenis", "Kasir", "Metode", "Total", "Status"}, 0) {
@@ -40,6 +45,8 @@ public class FormLaporan extends javax.swing.JFrame {
             }
         };
         tblTransaction.setModel(transactionModel);
+        Ui.rightAlign(tblTransaction, 0, 6);
+        Ui.setColumnWidths(tblTransaction, 50, 140, 140, 76, 110, 105, 110, 86);
 
         bestSellingModel = new DefaultTableModel(
                 new Object[]{"Nama Produk", "Total Terjual", "Total Penjualan"}, 0) {
@@ -49,6 +56,8 @@ public class FormLaporan extends javax.swing.JFrame {
             }
         };
         tblBestSelling.setModel(bestSellingModel);
+        Ui.rightAlign(tblBestSelling, 1, 2);
+        Ui.setColumnWidths(tblBestSelling, 200, 110, 140);
 
         monthlyModel = new DefaultTableModel(
                 new Object[]{"Bulan", "Jumlah Transaksi", "Total Pendapatan"}, 0) {
@@ -58,6 +67,8 @@ public class FormLaporan extends javax.swing.JFrame {
             }
         };
         tblMonthly.setModel(monthlyModel);
+        Ui.rightAlign(tblMonthly, 1, 2);
+        Ui.setColumnWidths(tblMonthly, 130, 130, 160);
 
         LocalDate today = LocalDate.now();
         txtFrom.setText(today.withDayOfMonth(1).toString());
@@ -108,13 +119,28 @@ public class FormLaporan extends javax.swing.JFrame {
             }
 
             Object[] summary = reportDao.getSummary(fromDate, toDate);
-            lblCount.setText("Jumlah Transaksi: " + summary[0]);
-            lblTotal.setText("Total Pendapatan: " + Util.formatRupiah((BigDecimal) summary[1]));
-            lblAverage.setText("Rata-rata Transaksi: " + Util.formatRupiah((BigDecimal) summary[2]));
+            lblCount.setText(String.valueOf(summary[0]));
+            lblTotal.setText(Util.formatRupiah((BigDecimal) summary[1]));
+            lblAverage.setText(Util.formatRupiah((BigDecimal) summary[2]));
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Gagal memuat laporan: " + e.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private JPanel statCard(String caption, JLabel valueLabel) {
+        Ui.RoundedPanel card = Ui.card(new BorderLayout(0, 6));
+        card.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                new Ui.RoundedBorder(Ui.BORDER, 12, new Insets(0, 0, 0, 0)),
+                new EmptyBorder(16, 18, 16, 18)));
+        JLabel captionLabel = new JLabel(caption);
+        captionLabel.setFont(Ui.FONT_LABEL);
+        captionLabel.setForeground(Ui.MUTED);
+        valueLabel.setFont(new java.awt.Font(Ui.FONT_FAMILY_NAME, java.awt.Font.BOLD, 17));
+        valueLabel.setForeground(Ui.INK);
+        card.add(captionLabel, BorderLayout.NORTH);
+        card.add(valueLabel, BorderLayout.CENTER);
+        return card;
     }
 
     @SuppressWarnings("unchecked")
@@ -141,129 +167,145 @@ public class FormLaporan extends javax.swing.JFrame {
         scrMonthly = new javax.swing.JScrollPane();
         tblMonthly = new javax.swing.JTable();
 
+        Ui.install();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Laporan Penjualan");
-
-        lblTitle.setText("LAPORAN PENJUALAN");
+        setMinimumSize(new Dimension(1120, 740));
 
         lblFrom.setText("Dari");
-
         lblTo.setText("Sampai");
+        lblFormat.setText("Format tanggal: yyyy-MM-dd. Ringkasan dihitung dari transaksi berstatus Selesai.");
+        lblFormat.setFont(Ui.FONT_SMALL);
+        lblFormat.setForeground(Ui.MUTED);
+        lblCount.setText("0");
+        lblTotal.setText("Rp 0");
+        lblAverage.setText("Rp 0");
+        lblTransactions.setText("Daftar Transaksi");
+        lblTransactions.setFont(Ui.FONT_SECTION);
+        lblTransactions.setForeground(Ui.INK);
+        lblBestSelling.setText("Produk Terlaris");
+        lblBestSelling.setFont(Ui.FONT_SECTION);
+        lblBestSelling.setForeground(Ui.INK);
+        lblMonthly.setText("Penjualan per Bulan");
+        lblMonthly.setFont(Ui.FONT_SECTION);
+        lblMonthly.setForeground(Ui.INK);
+
+        Ui.field(txtFrom);
+        Ui.field(txtTo);
+        txtFrom.setPreferredSize(new Dimension(140, 36));
+        txtTo.setPreferredSize(new Dimension(140, 36));
 
         btnShow.setText("Tampil");
+        Ui.primary(btnShow);
         btnShow.addActionListener(this::btnShowActionPerformed);
 
-        lblFormat.setText("Format tanggal: yyyy-MM-dd. Ringkasan dihitung dari transaksi berstatus Selesai.");
-
-        lblCount.setText("Jumlah Transaksi: 0");
-
-        lblTotal.setText("Total Pendapatan: Rp 0");
-
-        lblAverage.setText("Rata-rata Transaksi: Rp 0");
-
-        lblTransactions.setText("Daftar Transaksi");
-
         tblTransaction.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "ID", "Tanggal", "Pelanggan", "Jenis", "Kasir", "Metode", "Total", "Status"
-            }
-        ));
+                new Object[][] {},
+                new String[]{"ID", "Tanggal", "Pelanggan", "Jenis", "Kasir", "Metode", "Total", "Status"}));
         scrTransaction.setViewportView(tblTransaction);
-
-        lblBestSelling.setText("Produk Terlaris");
+        Ui.styleTable(tblTransaction, scrTransaction);
 
         tblBestSelling.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "Nama Produk", "Total Terjual", "Total Penjualan"
-            }
-        ));
+                new Object[][] {},
+                new String[]{"Nama Produk", "Total Terjual", "Total Penjualan"}));
         scrBestSelling.setViewportView(tblBestSelling);
-
-        lblMonthly.setText("Penjualan per Bulan");
+        Ui.styleTable(tblBestSelling, scrBestSelling);
 
         tblMonthly.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "Bulan", "Jumlah Transaksi", "Total Pendapatan"
-            }
-        ));
+                new Object[][] {},
+                new String[]{"Bulan", "Jumlah Transaksi", "Total Pendapatan"}));
         scrMonthly.setViewportView(tblMonthly);
+        Ui.styleTable(tblMonthly, scrMonthly);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(lblTitle)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblFrom)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtFrom, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblTo)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtTo, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnShow))
-                .addComponent(lblFormat)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblCount)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblTotal)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblAverage))
-                .addComponent(lblTransactions)
-                .addComponent(scrTransaction, javax.swing.GroupLayout.PREFERRED_SIZE, 820, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(lblBestSelling)
-                .addComponent(scrBestSelling, javax.swing.GroupLayout.PREFERRED_SIZE, 820, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(lblMonthly)
-                .addComponent(scrMonthly, javax.swing.GroupLayout.PREFERRED_SIZE, 820, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addComponent(lblTitle)
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblFrom)
-                .addComponent(txtFrom)
-                .addComponent(lblTo)
-                .addComponent(txtTo)
-                .addComponent(btnShow))
-            .addGap(8, 8, 8)
-            .addComponent(lblFormat)
-            .addGap(4, 4, 4)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblCount)
-                .addComponent(lblTotal)
-                .addComponent(lblAverage))
-            .addGap(8, 8, 8)
-            .addComponent(lblTransactions)
-            .addGap(8, 8, 8)
-            .addComponent(scrTransaction, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addComponent(lblBestSelling)
-            .addGap(8, 8, 8)
-            .addComponent(scrBestSelling, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addComponent(lblMonthly)
-            .addGap(8, 8, 8)
-            .addComponent(scrMonthly, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
+        JPanel header = Ui.header(lblTitle, "Laporan Penjualan",
+                "Ringkasan pendapatan, produk terlaris, dan rekap bulanan dari transaksi selesai.");
 
+        // ---- Filter ----
+        Ui.RoundedPanel filterCard = Ui.card(new BorderLayout(0, 8));
+        JPanel filterRow = new JPanel(new GridBagLayout());
+        filterRow.setOpaque(false);
+        GridBagConstraints f = new GridBagConstraints();
+        f.gridy = 0;
+        f.anchor = GridBagConstraints.WEST;
+        f.insets = new Insets(0, 0, 0, 12);
+        JPanel fromField = Ui.formField(lblFrom, txtFrom);
+        fromField.setPreferredSize(new Dimension(150, 60));
+        filterRow.add(fromField, f);
+        f.gridx = 1;
+        JPanel toField = Ui.formField(lblTo, txtTo);
+        toField.setPreferredSize(new Dimension(150, 60));
+        filterRow.add(toField, f);
+        f.gridx = 2;
+        f.weightx = 1;
+        f.anchor = GridBagConstraints.EAST;
+        f.insets = new Insets(0, 0, 0, 0);
+        JPanel showWrap = new JPanel(new BorderLayout());
+        showWrap.setOpaque(false);
+        showWrap.setBorder(new EmptyBorder(18, 0, 0, 0));
+        btnShow.setPreferredSize(new Dimension(110, 36));
+        showWrap.add(btnShow, BorderLayout.CENTER);
+        filterRow.add(showWrap, f);
+        filterCard.add(filterRow, BorderLayout.NORTH);
+        filterCard.add(lblFormat, BorderLayout.SOUTH);
+
+        // ---- Kartu ringkasan ----
+        JPanel stats = new JPanel(new GridLayout(1, 3, 14, 0));
+        stats.setOpaque(false);
+        stats.add(statCard("JUMLAH TRANSAKSI", lblCount));
+        stats.add(statCard("TOTAL PENDAPATAN", lblTotal));
+        stats.add(statCard("RATA-RATA TRANSAKSI", lblAverage));
+
+        // ---- Kartu daftar transaksi ----
+        Ui.RoundedPanel transactionCard = Ui.card(new BorderLayout(0, 10));
+        JPanel transactionHeader = new JPanel(new BorderLayout());
+        transactionHeader.setOpaque(false);
+        transactionHeader.add(lblTransactions, BorderLayout.WEST);
+        transactionHeader.add(Ui.subtitle("Seluruh status transaksi pada rentang tanggal."), BorderLayout.EAST);
+        transactionCard.add(transactionHeader, BorderLayout.NORTH);
+        transactionCard.add(scrTransaction, BorderLayout.CENTER);
+
+        // ---- Kartu produk terlaris & bulanan ----
+        Ui.RoundedPanel bestCard = Ui.card(new BorderLayout(0, 10));
+        bestCard.add(lblBestSelling, BorderLayout.NORTH);
+        bestCard.add(scrBestSelling, BorderLayout.CENTER);
+
+        Ui.RoundedPanel monthlyCard = Ui.card(new BorderLayout(0, 10));
+        monthlyCard.add(lblMonthly, BorderLayout.NORTH);
+        monthlyCard.add(scrMonthly, BorderLayout.CENTER);
+
+        JPanel bottomRow = new JPanel(new GridLayout(1, 2, 14, 0));
+        bottomRow.setOpaque(false);
+        bottomRow.add(bestCard);
+        bottomRow.add(monthlyCard);
+
+        JPanel content = new JPanel(new GridBagLayout());
+        content.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.insets = new Insets(0, 0, 12, 0);
+        gbc.gridy = 0;
+        gbc.weighty = 0;
+        content.add(filterCard, gbc);
+        gbc.gridy = 1;
+        content.add(stats, gbc);
+        gbc.gridy = 2;
+        gbc.weighty = 0.46;
+        content.add(transactionCard, gbc);
+        gbc.gridy = 3;
+        gbc.weighty = 0.54;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        content.add(bottomRow, gbc);
+
+        JPanel root = new JPanel(new BorderLayout(0, 0));
+        root.setBackground(Ui.BG);
+        root.setBorder(new EmptyBorder(20, 24, 20, 24));
+        root.add(header, BorderLayout.NORTH);
+        root.add(content, BorderLayout.CENTER);
+        setContentPane(root);
         pack();
-
+        setSize(new Dimension(1220, 820));
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnShowActionPerformed(java.awt.event.ActionEvent evt) {

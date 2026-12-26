@@ -21,6 +21,7 @@ public class FinalProject {
                     .log(java.util.logging.Level.WARNING, "Gagal memasang Look and Feel Nimbus", ex);
         }
 
+        Ui.install();
         java.awt.EventQueue.invokeLater(() -> new FormLogin().setVisible(true));
     }
 }

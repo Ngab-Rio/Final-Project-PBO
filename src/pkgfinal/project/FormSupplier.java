@@ -1,7 +1,19 @@
 package pkgfinal.project;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.sql.SQLException;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import pkgfinal.project.dao.SupplierDao;
 import pkgfinal.project.model.Supplier;
@@ -19,7 +31,6 @@ public class FormSupplier extends javax.swing.JFrame {
     public FormSupplier() {
         initComponents();
         setLocationRelativeTo(null);
-        lblTitle.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 16));
 
         supplierModel = new DefaultTableModel(
                 new Object[]{"ID", "Nama Supplier", "No. Telepon", "Email", "Alamat"}, 0) {
@@ -29,6 +40,7 @@ public class FormSupplier extends javax.swing.JFrame {
             }
         };
         tblSupplier.setModel(supplierModel);
+        Ui.setColumnWidths(tblSupplier, 50, 170, 120, 170, 210);
         loadData();
     }
 
@@ -91,119 +103,105 @@ public class FormSupplier extends javax.swing.JFrame {
         btnDelete = new javax.swing.JButton();
         btnClear = new javax.swing.JButton();
 
+        Ui.install();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Data Supplier");
-
-        lblTitle.setText("DATA SUPPLIER");
+        setMinimumSize(new Dimension(980, 620));
 
         lblName.setText("Nama Supplier");
-
         lblPhone.setText("No. Telepon");
-
         lblEmail.setText("Email");
-
         lblAddress.setText("Alamat");
-
-        txtAddress.setColumns(30);
-        txtAddress.setLineWrap(true);
-        txtAddress.setRows(2);
-        txtAddress.setWrapStyleWord(true);
-        scrAddress.setViewportView(txtAddress);
+        Ui.field(txtName);
+        Ui.field(txtPhone);
+        Ui.field(txtEmail);
+        Ui.styleArea(txtAddress, scrAddress);
+        scrAddress.setPreferredSize(new Dimension(280, 86));
 
         tblSupplier.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "ID", "Nama Supplier", "No. Telepon", "Email", "Alamat"
-            }
-        ));
+                new Object[][] {},
+                new String[]{"ID", "Nama Supplier", "No. Telepon", "Email", "Alamat"}));
         tblSupplier.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblSupplierMouseClicked(evt);
             }
         });
         scrSupplier.setViewportView(tblSupplier);
+        Ui.styleTable(tblSupplier, scrSupplier);
 
         btnAdd.setText("Tambah");
+        Ui.primary(btnAdd);
         btnAdd.addActionListener(this::btnAddActionPerformed);
-
         btnEdit.setText("Ubah");
+        Ui.secondary(btnEdit);
         btnEdit.addActionListener(this::btnEditActionPerformed);
-
         btnDelete.setText("Hapus");
+        Ui.danger(btnDelete);
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
-
         btnClear.setText("Bersihkan");
+        Ui.ghost(btnClear);
         btnClear.addActionListener(this::btnClearActionPerformed);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(lblTitle)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblName)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblPhone)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtPhone, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblEmail)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblAddress)
-                    .addGap(8, 8, 8)
-                    .addComponent(scrAddress, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addComponent(scrSupplier, javax.swing.GroupLayout.PREFERRED_SIZE, 760, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(btnAdd)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnEdit)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnDelete)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnClear)))
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addComponent(lblTitle)
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblName)
-                .addComponent(txtName)
-                .addComponent(lblPhone)
-                .addComponent(txtPhone))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblEmail)
-                .addComponent(txtEmail))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblAddress)
-                .addComponent(scrAddress))
-            .addGap(8, 8, 8)
-            .addComponent(scrSupplier, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(btnAdd)
-                .addComponent(btnEdit)
-                .addComponent(btnDelete)
-                .addComponent(btnClear))
-            .addGap(8, 8, 8)
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
+        JPanel header = Ui.header(lblTitle, "Data Supplier",
+                "Kelola data supplier untuk kebutuhan pengadaan produk.");
 
+        Ui.RoundedPanel formCard = Ui.card();
+        formCard.setLayout(new BoxLayout(formCard, BoxLayout.Y_AXIS));
+        JLabel formTitle = Ui.sectionTitle("Form Supplier");
+        formTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        formCard.add(formTitle);
+        formCard.add(Box.createVerticalStrut(14));
+        formCard.add(Ui.formField(lblName, txtName));
+        formCard.add(Box.createVerticalStrut(12));
+        formCard.add(Ui.formField(lblPhone, txtPhone));
+        formCard.add(Box.createVerticalStrut(12));
+        formCard.add(Ui.formField(lblEmail, txtEmail));
+        formCard.add(Box.createVerticalStrut(12));
+        formCard.add(Ui.formField(lblAddress, scrAddress));
+        formCard.add(Box.createVerticalStrut(18));
+
+        JPanel buttons = new JPanel(new GridLayout(2, 2, 8, 8));
+        buttons.setOpaque(false);
+        buttons.add(btnAdd);
+        buttons.add(btnEdit);
+        buttons.add(btnDelete);
+        buttons.add(btnClear);
+        buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
+        buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, 84));
+        formCard.add(buttons);
+        formCard.add(Box.createVerticalGlue());
+
+        Ui.RoundedPanel tableCard = Ui.card(new BorderLayout(0, 10));
+        JPanel tableHeader = new JPanel(new BorderLayout());
+        tableHeader.setOpaque(false);
+        tableHeader.add(Ui.sectionTitle("Daftar Supplier"), BorderLayout.WEST);
+        tableHeader.add(Ui.subtitle("Pilih baris untuk mengisi form."), BorderLayout.EAST);
+        tableCard.add(tableHeader, BorderLayout.NORTH);
+        tableCard.add(scrSupplier, BorderLayout.CENTER);
+
+        JPanel content = new JPanel(new GridBagLayout());
+        content.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.weighty = 1;
+        gbc.gridx = 0;
+        gbc.weightx = 0.34;
+        gbc.insets = new Insets(0, 0, 0, 14);
+        content.add(formCard, gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 0.66;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        content.add(tableCard, gbc);
+
+        JPanel root = new JPanel(new BorderLayout(0, 0));
+        root.setBackground(Ui.BG);
+        root.setBorder(new EmptyBorder(20, 24, 20, 24));
+        root.add(header, BorderLayout.NORTH);
+        root.add(content, BorderLayout.CENTER);
+        setContentPane(root);
         pack();
-
+        setSize(new Dimension(1080, 680));
     }// </editor-fold>//GEN-END:initComponents
 
     private void tblSupplierMouseClicked(java.awt.event.MouseEvent evt) {

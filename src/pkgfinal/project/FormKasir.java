@@ -1,13 +1,22 @@
 package pkgfinal.project;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import pkgfinal.project.dao.PelangganDao;
 import pkgfinal.project.dao.PenjualanDao;
@@ -42,8 +51,6 @@ public class FormKasir extends javax.swing.JFrame {
     public FormKasir() {
         initComponents();
         setLocationRelativeTo(null);
-        lblTitle.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 16));
-        lblTotal.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 15));
 
         productModel = new DefaultTableModel(
                 new Object[]{"ID", "Nama Produk", "Merek", "Harga", "Stok"}, 0) {
@@ -55,13 +62,17 @@ public class FormKasir extends javax.swing.JFrame {
         tblProduct.setModel(productModel);
 
         cartModel = new DefaultTableModel(
-                new Object[]{"ID Produk", "Nama Produk", "Harga", "Jumlah", "Subtotal"}, 0) {
+                new Object[]{"ID", "Nama Produk", "Harga", "Jumlah", "Subtotal"}, 0) {
             @Override
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return false;
             }
         };
         tblCart.setModel(cartModel);
+        Ui.rightAlign(tblProduct, 3, 4);
+        Ui.rightAlign(tblCart, 2, 3, 4);
+        Ui.setColumnWidths(tblProduct, 48, 220, 110, 110, 60);
+        Ui.setColumnWidths(tblCart, 40, 130, 74, 64, 92);
 
         loadCustomers();
         loadProducts("");
@@ -176,148 +187,163 @@ public class FormKasir extends javax.swing.JFrame {
         btnSave = new javax.swing.JButton();
         btnClearCart = new javax.swing.JButton();
 
+        Ui.install();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Kasir - Transaksi Penjualan");
-
-        lblTitle.setText("KASIR - TRANSAKSI PENJUALAN");
+        setMinimumSize(new Dimension(1120, 720));
 
         lblCustomer.setText("Pelanggan");
+        lblTransactionType.setText("Jenis Transaksi");
+        lblPaymentMethod.setText("Metode Pembayaran");
+        lblSearch.setText("Cari Produk");
+        lblQuantity.setText("Jumlah");
+        lblTotal.setFont(Ui.FONT_STAT);
+        lblTotal.setForeground(Ui.INK);
 
         cmbCustomer.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Umum" }));
-
-        lblTransactionType.setText("Jenis Transaksi");
-
         cmbTransactionType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Eceran", "Grosir" }));
         cmbTransactionType.addActionListener(this::cmbTransactionTypeActionPerformed);
-
-        lblPaymentMethod.setText("Metode Pembayaran");
-
         cmbPaymentMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tunai", "Transfer Bank", "QRIS", "Kartu Debit" }));
+        Ui.combo(cmbCustomer);
+        Ui.combo(cmbTransactionType);
+        Ui.combo(cmbPaymentMethod);
 
-        lblSearch.setText("Cari Produk");
+        Ui.field(txtSearch);
+        Ui.field(txtQuantity);
+        txtQuantity.setText("1");
+        txtQuantity.setPreferredSize(new Dimension(72, 36));
+        txtQuantity.setMaximumSize(new Dimension(72, 36));
+        txtQuantity.setHorizontalAlignment(javax.swing.JTextField.CENTER);
 
         btnSearch.setText("Cari");
+        Ui.secondary(btnSearch);
         btnSearch.addActionListener(this::btnSearchActionPerformed);
-
-        tblProduct.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "ID", "Nama Produk", "Merek", "Harga", "Stok"
-            }
-        ));
-        scrProduct.setViewportView(tblProduct);
-
-        lblQuantity.setText("Jumlah");
-
-        txtQuantity.setText("1");
-
         btnAddToCart.setText("Tambah ke Keranjang");
+        Ui.primary(btnAddToCart);
         btnAddToCart.addActionListener(this::btnAddToCartActionPerformed);
-
         btnRemoveItem.setText("Hapus Item Terpilih");
+        Ui.danger(btnRemoveItem);
         btnRemoveItem.addActionListener(this::btnRemoveItemActionPerformed);
-
-        tblCart.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "ID Produk", "Nama Produk", "Harga", "Jumlah", "Subtotal"
-            }
-        ));
-        scrCart.setViewportView(tblCart);
-
-        lblTotal.setText("Total: Rp 0");
-
         btnSave.setText("Simpan Transaksi");
+        Ui.primary(btnSave);
         btnSave.addActionListener(this::btnSaveActionPerformed);
-
         btnClearCart.setText("Kosongkan Keranjang");
+        Ui.secondary(btnClearCart);
         btnClearCart.addActionListener(this::btnClearCartActionPerformed);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(lblTitle)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblCustomer)
-                    .addGap(8, 8, 8)
-                    .addComponent(cmbCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblTransactionType)
-                    .addGap(8, 8, 8)
-                    .addComponent(cmbTransactionType, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblPaymentMethod)
-                    .addGap(8, 8, 8)
-                    .addComponent(cmbPaymentMethod, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblSearch)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnSearch))
-                .addComponent(scrProduct, javax.swing.GroupLayout.PREFERRED_SIZE, 820, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblQuantity)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnAddToCart)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnRemoveItem))
-                .addComponent(scrCart, javax.swing.GroupLayout.PREFERRED_SIZE, 820, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(lblTotal)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(btnSave)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnClearCart)))
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addComponent(lblTitle)
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblCustomer)
-                .addComponent(cmbCustomer)
-                .addComponent(lblTransactionType)
-                .addComponent(cmbTransactionType)
-                .addComponent(lblPaymentMethod)
-                .addComponent(cmbPaymentMethod))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblSearch)
-                .addComponent(txtSearch)
-                .addComponent(btnSearch))
-            .addGap(8, 8, 8)
-            .addComponent(scrProduct, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblQuantity)
-                .addComponent(txtQuantity)
-                .addComponent(btnAddToCart)
-                .addComponent(btnRemoveItem))
-            .addGap(8, 8, 8)
-            .addComponent(scrCart, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addComponent(lblTotal)
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(btnSave)
-                .addComponent(btnClearCart))
-            .addGap(8, 8, 8)
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
+        tblProduct.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {},
+                new String[]{"ID", "Nama Produk", "Merek", "Harga", "Stok"}));
+        scrProduct.setViewportView(tblProduct);
+        Ui.styleTable(tblProduct, scrProduct);
+        scrProduct.setPreferredSize(new Dimension(620, 430));
 
+        tblCart.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[][] {},
+                new String[]{"ID", "Nama Produk", "Harga", "Jumlah", "Subtotal"}));
+        scrCart.setViewportView(tblCart);
+        Ui.styleTable(tblCart, scrCart);
+        scrCart.setPreferredSize(new Dimension(430, 260));
+
+        // ---- Header halaman ----
+        JPanel header = Ui.header(lblTitle, "Kasir",
+                "Pilih produk, atur jumlah di keranjang, lalu simpan transaksi penjualan.");
+
+        // ---- Kartu katalog produk (kiri) ----
+        Ui.RoundedPanel productCard = Ui.card(new BorderLayout(0, 12));
+        JPanel searchRow = new JPanel(new BorderLayout(8, 0));
+        searchRow.setOpaque(false);
+        JPanel searchField = Ui.formField(lblSearch, txtSearch);
+        searchRow.add(searchField, BorderLayout.CENTER);
+        JPanel searchBtnWrap = new JPanel(new BorderLayout());
+        searchBtnWrap.setOpaque(false);
+        searchBtnWrap.setBorder(new EmptyBorder(18, 0, 0, 0));
+        btnSearch.setPreferredSize(new Dimension(86, 36));
+        searchBtnWrap.add(btnSearch, BorderLayout.CENTER);
+        searchRow.add(searchBtnWrap, BorderLayout.EAST);
+        productCard.add(searchRow, BorderLayout.NORTH);
+        productCard.add(scrProduct, BorderLayout.CENTER);
+
+        JPanel productFooter = new JPanel(new BorderLayout(8, 0));
+        productFooter.setOpaque(false);
+        JPanel qtyWrap = new JPanel(new BorderLayout(8, 0));
+        qtyWrap.setOpaque(false);
+        JPanel qtyField = Ui.formField(lblQuantity, txtQuantity);
+        qtyField.setPreferredSize(new Dimension(140, 60));
+        qtyWrap.add(qtyField, BorderLayout.WEST);
+        JPanel productButtons = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+        productButtons.setOpaque(false);
+        productButtons.setBorder(new EmptyBorder(20, 0, 0, 0));
+        productButtons.add(btnAddToCart);
+        productButtons.add(btnRemoveItem);
+        qtyWrap.add(productButtons, BorderLayout.CENTER);
+        productFooter.add(qtyWrap, BorderLayout.CENTER);
+        productCard.add(productFooter, BorderLayout.SOUTH);
+
+        // ---- Kartu keranjang & pembayaran (kanan) ----
+        Ui.RoundedPanel cartCard = Ui.card(new BorderLayout(0, 12));
+
+        JPanel transactionFields = new JPanel();
+        transactionFields.setOpaque(false);
+        transactionFields.setLayout(new BoxLayout(transactionFields, BoxLayout.Y_AXIS));
+        JPanel customerField = Ui.formField(lblCustomer, cmbCustomer);
+        customerField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        transactionFields.add(customerField);
+        transactionFields.add(Box.createVerticalStrut(10));
+        JPanel typeField = Ui.formField(lblTransactionType, cmbTransactionType);
+        JPanel paymentField = Ui.formField(lblPaymentMethod, cmbPaymentMethod);
+        JPanel typePaymentRow = Ui.twoColumns(typeField, paymentField, 8);
+        typePaymentRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        transactionFields.add(typePaymentRow);
+        cartCard.add(transactionFields, BorderLayout.NORTH);
+
+        JPanel cartCenter = new JPanel(new BorderLayout(0, 8));
+        cartCenter.setOpaque(false);
+        cartCenter.add(Ui.sectionTitle("Keranjang"), BorderLayout.NORTH);
+        cartCenter.add(scrCart, BorderLayout.CENTER);
+        cartCard.add(cartCenter, BorderLayout.CENTER);
+
+        JPanel cartFooter = new JPanel();
+        cartFooter.setOpaque(false);
+        cartFooter.setLayout(new BoxLayout(cartFooter, BoxLayout.Y_AXIS));
+        lblTotal.setAlignmentX(Component.LEFT_ALIGNMENT);
+        cartFooter.add(lblTotal);
+        cartFooter.add(Box.createVerticalStrut(12));
+        btnSave.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnSave.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        btnSave.setPreferredSize(new Dimension(200, 40));
+        cartFooter.add(btnSave);
+        cartFooter.add(Box.createVerticalStrut(8));
+        btnClearCart.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnClearCart.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        btnClearCart.setPreferredSize(new Dimension(200, 38));
+        cartFooter.add(btnClearCart);
+        cartCard.add(cartFooter, BorderLayout.SOUTH);
+
+        // ---- Susunan utama ----
+        JPanel center = new JPanel(new GridBagLayout());
+        center.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.weighty = 1;
+        gbc.gridx = 0;
+        gbc.weightx = 0.60;
+        gbc.insets = new Insets(0, 0, 0, 16);
+        center.add(productCard, gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 0.40;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        center.add(cartCard, gbc);
+
+        JPanel root = new JPanel(new BorderLayout(0, 0));
+        root.setBackground(Ui.BG);
+        root.setBorder(new EmptyBorder(20, 24, 20, 24));
+        root.add(header, BorderLayout.NORTH);
+        root.add(center, BorderLayout.CENTER);
+        setContentPane(root);
         pack();
-
+        setSize(new Dimension(1220, 780));
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {

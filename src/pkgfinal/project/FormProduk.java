@@ -1,8 +1,20 @@
 package pkgfinal.project;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import pkgfinal.project.dao.KategoriDao;
 import pkgfinal.project.dao.ProdukDao;
@@ -27,7 +39,6 @@ public class FormProduk extends javax.swing.JFrame {
     public FormProduk() {
         initComponents();
         setLocationRelativeTo(null);
-        lblTitle.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 16));
 
         productModel = new DefaultTableModel(
                 new Object[]{"ID", "Nama Produk", "Kategori", "Supplier", "Merek", "Harga", "Stok"}, 0) {
@@ -37,6 +48,8 @@ public class FormProduk extends javax.swing.JFrame {
             }
         };
         tblProduct.setModel(productModel);
+        Ui.rightAlign(tblProduct, 5, 6);
+        Ui.setColumnWidths(tblProduct, 44, 170, 100, 100, 80, 90, 50);
         loadCombos();
         loadData("");
     }
@@ -195,165 +208,154 @@ public class FormProduk extends javax.swing.JFrame {
         btnDelete = new javax.swing.JButton();
         btnClear = new javax.swing.JButton();
 
+        Ui.install();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Data Produk");
-
-        lblTitle.setText("DATA PRODUK");
+        setMinimumSize(new Dimension(1100, 680));
 
         lblCategory.setText("Kategori");
-
-        cmbCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {  }));
-
         lblSupplier.setText("Supplier");
-
-        cmbSupplier.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {  }));
-
         lblName.setText("Nama Produk");
-
         lblBrand.setText("Merek");
-
         lblPrice.setText("Harga (Rp)");
-
         lblStock.setText("Stok");
-
         lblDescription.setText("Deskripsi");
-
-        txtDescription.setColumns(30);
-        txtDescription.setLineWrap(true);
-        txtDescription.setRows(2);
-        txtDescription.setWrapStyleWord(true);
-        scrDescription.setViewportView(txtDescription);
-
         lblSearch.setText("Cari Produk");
 
+        cmbCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {}));
+        cmbSupplier.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {}));
+        Ui.combo(cmbCategory);
+        Ui.combo(cmbSupplier);
+
+        Ui.field(txtName);
+        Ui.field(txtBrand);
+        Ui.field(txtPrice);
+        Ui.field(txtStock);
+        Ui.field(txtSearch);
+        Ui.styleArea(txtDescription, scrDescription);
+        scrDescription.setPreferredSize(new Dimension(280, 92));
+
         btnSearch.setText("Cari");
+        Ui.secondary(btnSearch);
         btnSearch.addActionListener(this::btnSearchActionPerformed);
 
         tblProduct.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "ID", "Nama Produk", "Kategori", "Supplier", "Merek", "Harga", "Stok"
-            }
-        ));
+                new Object[][] {},
+                new String[]{"ID", "Nama Produk", "Kategori", "Supplier", "Merek", "Harga", "Stok"}));
         tblProduct.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblProductMouseClicked(evt);
             }
         });
         scrProduct.setViewportView(tblProduct);
+        Ui.styleTable(tblProduct, scrProduct);
 
         btnAdd.setText("Tambah");
+        Ui.primary(btnAdd);
         btnAdd.addActionListener(this::btnAddActionPerformed);
-
         btnEdit.setText("Ubah");
+        Ui.secondary(btnEdit);
         btnEdit.addActionListener(this::btnEditActionPerformed);
-
         btnDelete.setText("Hapus");
+        Ui.danger(btnDelete);
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
-
         btnClear.setText("Bersihkan");
+        Ui.ghost(btnClear);
         btnClear.addActionListener(this::btnClearActionPerformed);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(lblTitle)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblCategory)
-                    .addGap(8, 8, 8)
-                    .addComponent(cmbCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblSupplier)
-                    .addGap(8, 8, 8)
-                    .addComponent(cmbSupplier, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblName)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblBrand)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtBrand, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblPrice)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblStock)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtStock, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblDescription)
-                    .addGap(8, 8, 8)
-                    .addComponent(scrDescription, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblSearch)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnSearch))
-                .addComponent(scrProduct, javax.swing.GroupLayout.PREFERRED_SIZE, 800, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(btnAdd)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnEdit)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnDelete)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnClear)))
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addComponent(lblTitle)
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblCategory)
-                .addComponent(cmbCategory)
-                .addComponent(lblSupplier)
-                .addComponent(cmbSupplier))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblName)
-                .addComponent(txtName)
-                .addComponent(lblBrand)
-                .addComponent(txtBrand))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblPrice)
-                .addComponent(txtPrice)
-                .addComponent(lblStock)
-                .addComponent(txtStock))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblDescription)
-                .addComponent(scrDescription))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblSearch)
-                .addComponent(txtSearch)
-                .addComponent(btnSearch))
-            .addGap(8, 8, 8)
-            .addComponent(scrProduct, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(btnAdd)
-                .addComponent(btnEdit)
-                .addComponent(btnDelete)
-                .addComponent(btnClear))
-            .addGap(8, 8, 8)
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
+        JPanel header = Ui.header(lblTitle, "Data Produk",
+                "Kelola katalog produk, harga, stok, kategori, dan supplier.");
 
+        // ---- Kartu form ----
+        Ui.RoundedPanel formCard = Ui.card();
+        formCard.setLayout(new BoxLayout(formCard, BoxLayout.Y_AXIS));
+        JLabel formTitle = Ui.sectionTitle("Form Produk");
+        formTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        formCard.add(formTitle);
+        formCard.add(Box.createVerticalStrut(14));
+
+        JPanel categorySupplierRow = Ui.twoColumns(
+                Ui.formField(lblCategory, cmbCategory),
+                Ui.formField(lblSupplier, cmbSupplier), 10);
+        formCard.add(categorySupplierRow);
+        formCard.add(Box.createVerticalStrut(12));
+
+        JPanel nameBrandRow = Ui.twoColumns(
+                Ui.formField(lblName, txtName),
+                Ui.formField(lblBrand, txtBrand), 10);
+        formCard.add(nameBrandRow);
+        formCard.add(Box.createVerticalStrut(12));
+
+        JPanel priceStockRow = Ui.twoColumns(
+                Ui.formField(lblPrice, txtPrice),
+                Ui.formField(lblStock, txtStock), 10);
+        formCard.add(priceStockRow);
+        formCard.add(Box.createVerticalStrut(12));
+
+        formCard.add(Ui.formField(lblDescription, scrDescription));
+        formCard.add(Box.createVerticalStrut(16));
+
+        JPanel buttons = new JPanel(new GridLayout(2, 2, 8, 8));
+        buttons.setOpaque(false);
+        buttons.add(btnAdd);
+        buttons.add(btnEdit);
+        buttons.add(btnDelete);
+        buttons.add(btnClear);
+        buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
+        buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, 84));
+        formCard.add(buttons);
+        formCard.add(Box.createVerticalGlue());
+
+        // ---- Kartu daftar produk ----
+        Ui.RoundedPanel tableCard = Ui.card(new BorderLayout(0, 10));
+        JPanel tableTop = new JPanel();
+        tableTop.setOpaque(false);
+        tableTop.setLayout(new BoxLayout(tableTop, BoxLayout.Y_AXIS));
+        JPanel tableHeader = new JPanel(new BorderLayout());
+        tableHeader.setOpaque(false);
+        tableHeader.add(Ui.sectionTitle("Daftar Produk"), BorderLayout.WEST);
+        tableHeader.add(Ui.subtitle("Pilih baris untuk mengisi form."), BorderLayout.EAST);
+        tableHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tableTop.add(tableHeader);
+        tableTop.add(Box.createVerticalStrut(10));
+
+        JPanel searchRow = new JPanel(new BorderLayout(8, 0));
+        searchRow.setOpaque(false);
+        searchRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        searchRow.add(Ui.formField(lblSearch, txtSearch), BorderLayout.CENTER);
+        JPanel searchBtnWrap = new JPanel(new BorderLayout());
+        searchBtnWrap.setOpaque(false);
+        searchBtnWrap.setBorder(new EmptyBorder(18, 0, 0, 0));
+        btnSearch.setPreferredSize(new Dimension(86, 36));
+        searchBtnWrap.add(btnSearch, BorderLayout.CENTER);
+        searchRow.add(searchBtnWrap, BorderLayout.EAST);
+        tableTop.add(searchRow);
+        tableCard.add(tableTop, BorderLayout.NORTH);
+        tableCard.add(scrProduct, BorderLayout.CENTER);
+
+        JPanel content = new JPanel(new GridBagLayout());
+        content.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.weighty = 1;
+        gbc.gridx = 0;
+        gbc.weightx = 0.36;
+        gbc.insets = new Insets(0, 0, 0, 14);
+        content.add(formCard, gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 0.64;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        content.add(tableCard, gbc);
+
+        JPanel root = new JPanel(new BorderLayout(0, 0));
+        root.setBackground(Ui.BG);
+        root.setBorder(new EmptyBorder(20, 24, 20, 24));
+        root.add(header, BorderLayout.NORTH);
+        root.add(content, BorderLayout.CENTER);
+        setContentPane(root);
         pack();
-
+        setSize(new Dimension(1240, 760));
     }// </editor-fold>//GEN-END:initComponents
 
     private void tblProductMouseClicked(java.awt.event.MouseEvent evt) {

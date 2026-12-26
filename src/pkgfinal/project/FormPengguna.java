@@ -1,7 +1,19 @@
 package pkgfinal.project;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.sql.SQLException;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import pkgfinal.project.dao.PenggunaDao;
 import pkgfinal.project.model.Pengguna;
@@ -19,7 +31,6 @@ public class FormPengguna extends javax.swing.JFrame {
     public FormPengguna() {
         initComponents();
         setLocationRelativeTo(null);
-        lblTitle.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 16));
 
         userModel = new DefaultTableModel(
                 new Object[]{"ID", "Nama", "Username", "Role", "No. Telepon", "Status"}, 0) {
@@ -29,6 +40,7 @@ public class FormPengguna extends javax.swing.JFrame {
             }
         };
         tblUser.setModel(userModel);
+        Ui.setColumnWidths(tblUser, 50, 170, 130, 80, 120, 90);
         loadData();
     }
 
@@ -113,138 +125,123 @@ public class FormPengguna extends javax.swing.JFrame {
         btnDelete = new javax.swing.JButton();
         btnClear = new javax.swing.JButton();
 
+        Ui.install();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Data Pengguna");
-
-        lblTitle.setText("DATA PENGGUNA");
+        setMinimumSize(new Dimension(1000, 660));
 
         lblName.setText("Nama Pengguna");
-
         lblUsername.setText("Username");
-
         lblPassword.setText("Password");
-
         lblRole.setText("Role");
-
-        cmbRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin", "Kasir" }));
-
         lblStatus.setText("Status");
-
-        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif" }));
-
         lblPhone.setText("No. Telepon");
+        lblInfo.setText("<html>Kosongkan password saat Ubah jika tidak ingin mengganti password.</html>");
+        lblInfo.setFont(Ui.FONT_SMALL);
+        lblInfo.setForeground(Ui.MUTED);
 
-        lblInfo.setText("Kosongkan password saat Ubah jika tidak ingin mengganti password.");
+        Ui.field(txtName);
+        Ui.field(txtUsername);
+        Ui.passwordField(txtPassword);
+        Ui.field(txtPhone);
+        cmbRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Admin", "Kasir" }));
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Aktif", "Nonaktif" }));
+        Ui.combo(cmbRole);
+        Ui.combo(cmbStatus);
 
         tblUser.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-            },
-            new String [] {
-                "ID", "Nama", "Username", "Role", "No. Telepon", "Status"
-            }
-        ));
+                new Object[][] {},
+                new String[]{"ID", "Nama", "Username", "Role", "No. Telepon", "Status"}));
         tblUser.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblUserMouseClicked(evt);
             }
         });
         scrUser.setViewportView(tblUser);
+        Ui.styleTable(tblUser, scrUser);
 
         btnAdd.setText("Tambah");
+        Ui.primary(btnAdd);
         btnAdd.addActionListener(this::btnAddActionPerformed);
-
         btnEdit.setText("Ubah");
+        Ui.secondary(btnEdit);
         btnEdit.addActionListener(this::btnEditActionPerformed);
-
         btnDelete.setText("Hapus");
+        Ui.danger(btnDelete);
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
-
         btnClear.setText("Bersihkan");
+        Ui.ghost(btnClear);
         btnClear.addActionListener(this::btnClearActionPerformed);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(lblTitle)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblName)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblUsername)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblPassword)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addComponent(lblInfo)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(lblRole)
-                    .addGap(8, 8, 8)
-                    .addComponent(cmbRole, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblStatus)
-                    .addGap(8, 8, 8)
-                    .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(8, 8, 8)
-                    .addComponent(lblPhone)
-                    .addGap(8, 8, 8)
-                    .addComponent(txtPhone, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addComponent(scrUser, javax.swing.GroupLayout.PREFERRED_SIZE, 780, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createSequentialGroup()
-                    .addComponent(btnAdd)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnEdit)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnDelete)
-                    .addGap(8, 8, 8)
-                    .addComponent(btnClear)))
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addGap(20, 20, 20)
-            .addComponent(lblTitle)
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblName)
-                .addComponent(txtName)
-                .addComponent(lblUsername)
-                .addComponent(txtUsername))
-            .addGap(8, 8, 8)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblPassword)
-                .addComponent(txtPassword))
-            .addGap(8, 8, 8)
-            .addComponent(lblInfo)
-            .addGap(4, 4, 4)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(lblRole)
-                .addComponent(cmbRole)
-                .addComponent(lblStatus)
-                .addComponent(cmbStatus)
-                .addComponent(lblPhone)
-                .addComponent(txtPhone))
-            .addGap(8, 8, 8)
-            .addComponent(scrUser, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(10, 10, 10)
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(btnAdd)
-                .addComponent(btnEdit)
-                .addComponent(btnDelete)
-                .addComponent(btnClear))
-            .addGap(8, 8, 8)
-            .addContainerGap(20, Short.MAX_VALUE))
-        );
+        JPanel header = Ui.header(lblTitle, "Data Pengguna",
+                "Kelola akun Admin dan Kasir. Password disimpan dalam bentuk hash.");
 
+        Ui.RoundedPanel formCard = Ui.card();
+        formCard.setLayout(new BoxLayout(formCard, BoxLayout.Y_AXIS));
+        JLabel formTitle = Ui.sectionTitle("Form Pengguna");
+        formTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        formCard.add(formTitle);
+        formCard.add(Box.createVerticalStrut(14));
+        formCard.add(Ui.formField(lblName, txtName));
+        formCard.add(Box.createVerticalStrut(12));
+        formCard.add(Ui.formField(lblUsername, txtUsername));
+        formCard.add(Box.createVerticalStrut(12));
+        formCard.add(Ui.formField(lblPassword, txtPassword));
+        formCard.add(Box.createVerticalStrut(12));
+
+        JPanel roleStatusRow = Ui.twoColumns(
+                Ui.formField(lblRole, cmbRole),
+                Ui.formField(lblStatus, cmbStatus), 10);
+        formCard.add(roleStatusRow);
+        formCard.add(Box.createVerticalStrut(12));
+        formCard.add(Ui.formField(lblPhone, txtPhone));
+        formCard.add(Box.createVerticalStrut(10));
+        lblInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        formCard.add(lblInfo);
+        formCard.add(Box.createVerticalStrut(16));
+
+        JPanel buttons = new JPanel(new GridLayout(2, 2, 8, 8));
+        buttons.setOpaque(false);
+        buttons.add(btnAdd);
+        buttons.add(btnEdit);
+        buttons.add(btnDelete);
+        buttons.add(btnClear);
+        buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
+        buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, 84));
+        formCard.add(buttons);
+        formCard.add(Box.createVerticalGlue());
+
+        Ui.RoundedPanel tableCard = Ui.card(new BorderLayout(0, 10));
+        JPanel tableHeader = new JPanel(new BorderLayout());
+        tableHeader.setOpaque(false);
+        tableHeader.add(Ui.sectionTitle("Daftar Pengguna"), BorderLayout.WEST);
+        tableHeader.add(Ui.subtitle("Pilih baris untuk mengisi form."), BorderLayout.EAST);
+        tableCard.add(tableHeader, BorderLayout.NORTH);
+        tableCard.add(scrUser, BorderLayout.CENTER);
+
+        JPanel content = new JPanel(new GridBagLayout());
+        content.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.weighty = 1;
+        gbc.gridx = 0;
+        gbc.weightx = 0.35;
+        gbc.insets = new Insets(0, 0, 0, 14);
+        content.add(formCard, gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 0.65;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        content.add(tableCard, gbc);
+
+        JPanel root = new JPanel(new BorderLayout(0, 0));
+        root.setBackground(Ui.BG);
+        root.setBorder(new EmptyBorder(20, 24, 20, 24));
+        root.add(header, BorderLayout.NORTH);
+        root.add(content, BorderLayout.CENTER);
+        setContentPane(root);
         pack();
-
+        setSize(new Dimension(1140, 720));
     }// </editor-fold>//GEN-END:initComponents
 
     private void tblUserMouseClicked(java.awt.event.MouseEvent evt) {
