@@ -33,7 +33,7 @@ public class FormLaporan extends javax.swing.JFrame {
         lblAverage.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 12));
 
         transactionModel = new DefaultTableModel(
-                new Object[]{"ID", "Tanggal", "Pelanggan", "Kasir", "Metode", "Total", "Status"}, 0) {
+                new Object[]{"ID", "Tanggal", "Pelanggan", "Jenis", "Kasir", "Metode", "Total", "Status"}, 0) {
             @Override
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return false;
@@ -88,7 +88,7 @@ public class FormLaporan extends javax.swing.JFrame {
                 transactionModel.addRow(new Object[]{
                     sale.getIdPenjualan(), Util.formatDateTime(sale.getTanggalPenjualan()),
                     sale.getNamaPelanggan() == null ? "Umum" : sale.getNamaPelanggan(),
-                    sale.getNamaPengguna(), sale.getMetodePembayaran(),
+                    sale.getJenisTransaksi(), sale.getNamaPengguna(), sale.getMetodePembayaran(),
                     Util.formatRupiah(sale.getTotalHarga()), sale.getStatusPenjualan()
                 });
             }
@@ -167,7 +167,7 @@ public class FormLaporan extends javax.swing.JFrame {
             new Object [][] {
             },
             new String [] {
-                "ID", "Tanggal", "Pelanggan", "Kasir", "Metode", "Total", "Status"
+                "ID", "Tanggal", "Pelanggan", "Jenis", "Kasir", "Metode", "Total", "Status"
             }
         ));
         scrTransaction.setViewportView(tblTransaction);

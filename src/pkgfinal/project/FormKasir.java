@@ -36,6 +36,8 @@ public class FormKasir extends javax.swing.JFrame {
     private final List<ItemKeranjang> cart = new ArrayList<>();
     private DefaultTableModel productModel;
     private DefaultTableModel cartModel;
+    private String lastTransactionType = "Eceran";
+    private boolean updatingTransactionType = false;
 
     public FormKasir() {
         initComponents();
@@ -97,17 +99,35 @@ public class FormKasir extends javax.swing.JFrame {
         }
     }
 
+    private String getTransactionType() {
+        Object selected = cmbTransactionType.getSelectedItem();
+        return selected == null ? "Eceran" : selected.toString();
+    }
+
+    private String findProductBelowWholesaleMinimum() {
+        for (ItemKeranjang item : cart) {
+            if (item.getJumlah() < Util.MIN_WHOLESALE_QUANTITY) {
+                return item.getNamaProduk();
+            }
+        }
+        return null;
+    }
+
     private void refreshCart() {
+        String transactionType = getTransactionType();
         cartModel.setRowCount(0);
         BigDecimal total = BigDecimal.ZERO;
         for (ItemKeranjang item : cart) {
-            total = total.add(item.getSubtotal());
+            BigDecimal unitPrice = Util.calculateUnitPrice(item.getHarga(), transactionType);
+            BigDecimal subtotal = Util.calculateSubtotal(item.getHarga(), item.getJumlah(), transactionType);
+            total = total.add(subtotal);
             cartModel.addRow(new Object[]{
-                item.getIdProduk(), item.getNamaProduk(), Util.formatRupiah(item.getHarga()),
-                item.getJumlah(), Util.formatRupiah(item.getSubtotal())
+                item.getIdProduk(), item.getNamaProduk(), Util.formatRupiah(unitPrice),
+                item.getJumlah(), Util.formatRupiah(subtotal)
             });
         }
-        lblTotal.setText("Total: " + Util.formatRupiah(total));
+        String info = "Grosir".equals(transactionType) ? "Grosir (diskon 10%)" : transactionType;
+        lblTotal.setText("Total (" + info + "): " + Util.formatRupiah(total));
     }
 
     private void showReceipt(int saleId) {
@@ -137,6 +157,8 @@ public class FormKasir extends javax.swing.JFrame {
         lblTitle = new javax.swing.JLabel();
         lblCustomer = new javax.swing.JLabel();
         cmbCustomer = new javax.swing.JComboBox<>();
+        lblTransactionType = new javax.swing.JLabel();
+        cmbTransactionType = new javax.swing.JComboBox<>();
         lblPaymentMethod = new javax.swing.JLabel();
         cmbPaymentMethod = new javax.swing.JComboBox<>();
         lblSearch = new javax.swing.JLabel();
@@ -162,6 +184,11 @@ public class FormKasir extends javax.swing.JFrame {
         lblCustomer.setText("Pelanggan");
 
         cmbCustomer.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Umum" }));
+
+        lblTransactionType.setText("Jenis Transaksi");
+
+        cmbTransactionType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Eceran", "Grosir" }));
+        cmbTransactionType.addActionListener(this::cmbTransactionTypeActionPerformed);
 
         lblPaymentMethod.setText("Metode Pembayaran");
 
@@ -219,11 +246,15 @@ public class FormKasir extends javax.swing.JFrame {
                 .addGroup(layout.createSequentialGroup()
                     .addComponent(lblCustomer)
                     .addGap(8, 8, 8)
-                    .addComponent(cmbCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8, 8, 8)
+                    .addComponent(lblTransactionType)
+                    .addGap(8, 8, 8)
+                    .addComponent(cmbTransactionType, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGap(8, 8, 8)
                     .addComponent(lblPaymentMethod)
                     .addGap(8, 8, 8)
-                    .addComponent(cmbPaymentMethod, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cmbPaymentMethod, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGroup(layout.createSequentialGroup()
                     .addComponent(lblSearch)
                     .addGap(8, 8, 8)
@@ -256,6 +287,8 @@ public class FormKasir extends javax.swing.JFrame {
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(lblCustomer)
                 .addComponent(cmbCustomer)
+                .addComponent(lblTransactionType)
+                .addComponent(cmbTransactionType)
                 .addComponent(lblPaymentMethod)
                 .addComponent(cmbPaymentMethod))
             .addGap(8, 8, 8)
@@ -292,6 +325,31 @@ public class FormKasir extends javax.swing.JFrame {
         tblProduct.clearSelection();
     }//GEN-LAST:event_btnSearchActionPerformed
 
+    private void cmbTransactionTypeActionPerformed(java.awt.event.ActionEvent evt) {
+        if (updatingTransactionType) {
+            return;
+        }
+        String selected = getTransactionType();
+        if ("Grosir".equals(selected)) {
+            String belowMinimum = findProductBelowWholesaleMinimum();
+            if (belowMinimum != null) {
+                updatingTransactionType = true;
+                try {
+                    cmbTransactionType.setSelectedItem(lastTransactionType);
+                } finally {
+                    updatingTransactionType = false;
+                }
+                JOptionPane.showMessageDialog(this,
+                        "Minimal pembelian grosir adalah " + Util.MIN_WHOLESALE_QUANTITY
+                        + " pcs per produk. Ubah jumlah " + belowMinimum + " terlebih dahulu.",
+                        "Validasi", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        lastTransactionType = selected;
+        refreshCart();
+    }//GEN-LAST:event_cmbTransactionTypeActionPerformed
+
     private void btnAddToCartActionPerformed(java.awt.event.ActionEvent evt) {
         int row = tblProduct.getSelectedRow();
         if (row == -1) {
@@ -324,6 +382,13 @@ public class FormKasir extends javax.swing.JFrame {
                 quantityInCart = item.getJumlah();
                 break;
             }
+        }
+        if ("Grosir".equals(getTransactionType())
+                && quantityInCart + quantity < Util.MIN_WHOLESALE_QUANTITY) {
+            JOptionPane.showMessageDialog(this,
+                    "Minimal pembelian grosir adalah " + Util.MIN_WHOLESALE_QUANTITY + " pcs per produk.",
+                    "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
         }
         if (quantityInCart + quantity > product.getStok()) {
             JOptionPane.showMessageDialog(this,
@@ -380,13 +445,24 @@ public class FormKasir extends javax.swing.JFrame {
             return;
         }
 
+        String transactionType = getTransactionType();
+        if ("Grosir".equals(transactionType)) {
+            String belowMinimum = findProductBelowWholesaleMinimum();
+            if (belowMinimum != null) {
+                JOptionPane.showMessageDialog(this,
+                        "Minimal pembelian grosir adalah " + Util.MIN_WHOLESALE_QUANTITY
+                        + " pcs per produk. Ubah jumlah " + belowMinimum + " terlebih dahulu.",
+                        "Validasi", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
         BigDecimal total = BigDecimal.ZERO;
         for (ItemKeranjang item : cart) {
-            total = total.add(item.getSubtotal());
+            total = total.add(Util.calculateSubtotal(item.getHarga(), item.getJumlah(), transactionType));
         }
         int confirmation = JOptionPane.showConfirmDialog(this,
-                "Simpan transaksi dengan total " + Util.formatRupiah(total) + "?", "Konfirmasi",
-                JOptionPane.YES_NO_OPTION);
+                "Simpan transaksi " + transactionType + " dengan total " + Util.formatRupiah(total) + "?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
         if (confirmation != JOptionPane.YES_OPTION) {
             return;
         }
@@ -400,7 +476,7 @@ public class FormKasir extends javax.swing.JFrame {
 
         try {
             int saleId = saleDao.createSale(
-                    customerId, user.getIdPengguna(), paymentMethod, cart);
+                    customerId, user.getIdPengguna(), transactionType, paymentMethod, cart);
             JOptionPane.showMessageDialog(this,
                     "Transaksi berhasil disimpan dengan nomor " + saleId + ".",
                     "Sukses", JOptionPane.INFORMATION_MESSAGE);
@@ -423,6 +499,8 @@ public class FormKasir extends javax.swing.JFrame {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblCustomer;
     private javax.swing.JComboBox<String> cmbCustomer;
+    private javax.swing.JLabel lblTransactionType;
+    private javax.swing.JComboBox<String> cmbTransactionType;
     private javax.swing.JLabel lblPaymentMethod;
     private javax.swing.JComboBox<String> cmbPaymentMethod;
     private javax.swing.JLabel lblSearch;

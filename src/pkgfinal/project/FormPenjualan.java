@@ -30,7 +30,7 @@ public class FormPenjualan extends javax.swing.JFrame {
         lblTitle.setFont(new java.awt.Font("Tahoma", java.awt.Font.BOLD, 16));
 
         saleModel = new DefaultTableModel(
-                new Object[]{"ID", "Tanggal", "Pelanggan", "Kasir", "Metode", "Total", "Status"}, 0) {
+                new Object[]{"ID", "Tanggal", "Pelanggan", "Jenis", "Kasir", "Metode", "Total", "Status"}, 0) {
             @Override
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return false;
@@ -78,7 +78,7 @@ public class FormPenjualan extends javax.swing.JFrame {
                 saleModel.addRow(new Object[]{
                     sale.getIdPenjualan(), Util.formatDateTime(sale.getTanggalPenjualan()),
                     sale.getNamaPelanggan() == null ? "Umum" : sale.getNamaPelanggan(),
-                    sale.getNamaPengguna(), sale.getMetodePembayaran(),
+                    sale.getJenisTransaksi(), sale.getNamaPengguna(), sale.getMetodePembayaran(),
                     Util.formatRupiah(sale.getTotalHarga()), sale.getStatusPenjualan()
                 });
             }
@@ -99,7 +99,7 @@ public class FormPenjualan extends javax.swing.JFrame {
 
     private String getSelectedStatus() {
         int row = tblSale.getSelectedRow();
-        return String.valueOf(saleModel.getValueAt(row, 6));
+        return String.valueOf(saleModel.getValueAt(row, 7));
     }
 
     @SuppressWarnings("unchecked")
@@ -145,7 +145,7 @@ public class FormPenjualan extends javax.swing.JFrame {
             new Object [][] {
             },
             new String [] {
-                "ID", "Tanggal", "Pelanggan", "Kasir", "Metode", "Total", "Status"
+                "ID", "Tanggal", "Pelanggan", "Jenis", "Kasir", "Metode", "Total", "Status"
             }
         ));
         tblSale.addMouseListener(new java.awt.event.MouseAdapter() {

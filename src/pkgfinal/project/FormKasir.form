@@ -31,11 +31,15 @@
                   <Group type="102" attributes="0">
                       <Component id="lblCustomer" min="-2" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
-                      <Component id="cmbCustomer" min="-2" pref="220" max="-2" attributes="0"/>
+                      <Component id="cmbCustomer" min="-2" pref="200" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Component id="lblTransactionType" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Component id="cmbTransactionType" min="-2" pref="100" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="lblPaymentMethod" min="-2" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
-                      <Component id="cmbPaymentMethod" min="-2" pref="160" max="-2" attributes="0"/>
+                      <Component id="cmbPaymentMethod" min="-2" pref="150" max="-2" attributes="0"/>
                   </Group>
                   <Group type="102" attributes="0">
                       <Component id="lblSearch" min="-2" max="-2" attributes="0"/>
@@ -75,6 +79,8 @@
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="lblCustomer" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="cmbCustomer" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="lblTransactionType" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="cmbTransactionType" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="lblPaymentMethod" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="cmbPaymentMethod" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
@@ -127,6 +133,27 @@
           </StringArray>
         </Property>
       </Properties>
+      <AuxValues>
+        <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+      </AuxValues>
+    </Component>
+    <Component class="javax.swing.JLabel" name="lblTransactionType">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Jenis Transaksi"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JComboBox" name="cmbTransactionType">
+      <Properties>
+        <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+          <StringArray count="2">
+            <StringItem index="0" value="Eceran"/>
+            <StringItem index="1" value="Grosir"/>
+          </StringArray>
+        </Property>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbTransactionTypeActionPerformed"/>
+      </Events>
       <AuxValues>
         <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
       </AuxValues>

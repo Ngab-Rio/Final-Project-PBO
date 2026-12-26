@@ -8,11 +8,20 @@ Project ini berupa project NetBeans biasa (Ant), bukan Maven/Gradle.
 
 - Login dengan dua role: Admin dan Kasir.
 - Data master: kategori, supplier, produk, pelanggan, dan pengguna.
-- Kasir: pilih pelanggan (boleh kosong), cari produk, tambah ke keranjang, simpan transaksi, lalu tampilkan struk.
+- Kasir: pilih jenis transaksi (Eceran/Grosir) dan pelanggan (boleh kosong), cari produk, tambah ke keranjang, simpan transaksi, lalu tampilkan struk.
 - Data penjualan: filter status dan rentang tanggal, lihat detail item, tandai transaksi selesai, batalkan transaksi.
 - Laporan: daftar transaksi, jumlah transaksi, total dan rata-rata pendapatan, produk terlaris, penjualan per bulan.
 
 Transaksi baru berstatus `Diproses` dan stok langsung berkurang saat disimpan. Stok baru dikembalikan kalau transaksi dibatalkan. Status `Selesai` hanya mengubah status, tidak menyentuh stok. Pembatalan hanya bisa dilakukan oleh Admin.
+
+Aturan jenis transaksi:
+
+- `Eceran`: harga satuan normal, jumlah berapa pun.
+- `Grosir`: minimal **5 pcs per produk**, lalu harga satuan diskon 10% (harga normal x 0.90, dibulatkan 2 desimal).
+
+Kalau memilih Grosir, produk dengan jumlah di bawah 5 pcs ditolak saat ditambahkan dan transaksi tidak bisa disimpan. Keranjang Eceran yang berisi produk di bawah 5 pcs juga tidak bisa langsung diganti ke Grosir. Aturan ini dicek di form, di `PenjualanDao.createSale`, dan di stored procedure `tambah_produk_penjualan`.
+
+Harga grosir dihitung di stored procedure supaya tidak bisa dimanipulasi dari tampilan. `Util.calculateUnitPrice` memakai rumus yang sama untuk menampilkan perkiraan harga di keranjang.
 
 ## Kebutuhan
 
@@ -92,4 +101,6 @@ Aturan yang perlu diketahui kalau mau mengubah kode:
 - Nama field dan getter/setter di `model/` memakai bahasa Indonesia; bagian lain memakai identifier bahasa Inggris. Teks UI tetap bahasa Indonesia.
 - Penjualan dibuat lewat `PenjualanDao.createSale`. Prosesnya memakai transaksi JDBC dan stored procedure `tambah_produk_penjualan`, jadi pengecekan stok dan pengurangan stok terjadi di database, bukan cuma di form.
 - Laporan hanya menghitung penjualan berstatus `Selesai`.
+- Kalau mau mengubah minimal atau persentase diskon grosir, ubah `MIN_WHOLESALE_QUANTITY` / `WHOLESALE_DISCOUNT_RATE` di `Util.java` dan angka `5` / `0.90` di stored procedure pada `init.sql`.
+- Database punya view `view_produk` dan `view_penjualan`; aplikasi tetap memakai query JOIN langsung di DAO.
 - Validasi input penting ada di DAO. Validasi di form hanya untuk pesan ke pengguna.

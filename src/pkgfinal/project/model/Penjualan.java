@@ -9,6 +9,7 @@ public class Penjualan {
     private Integer idPelanggan;
     private String namaPelanggan;
     private LocalDateTime tanggalPenjualan;
+    private String jenisTransaksi;
     private BigDecimal totalHarga;
     private String metodePembayaran;
     private String statusPenjualan;
@@ -48,6 +49,14 @@ public class Penjualan {
 
     public void setTanggalPenjualan(LocalDateTime tanggalPenjualan) {
         this.tanggalPenjualan = tanggalPenjualan;
+    }
+
+    public String getJenisTransaksi() {
+        return jenisTransaksi;
+    }
+
+    public void setJenisTransaksi(String jenisTransaksi) {
+        this.jenisTransaksi = jenisTransaksi;
     }
 
     public BigDecimal getTotalHarga() {

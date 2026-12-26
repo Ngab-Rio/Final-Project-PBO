@@ -21,6 +21,7 @@ public final class Struk {
         receipt.append("No. Transaksi : ").append(sale.getIdPenjualan()).append("\n");
         receipt.append("Tanggal       : ").append(Util.formatDateTime(sale.getTanggalPenjualan())).append("\n");
         receipt.append("Pelanggan     : ").append(sale.getNamaPelanggan() == null ? "Umum" : sale.getNamaPelanggan()).append("\n");
+        receipt.append("Jenis         : ").append(sale.getJenisTransaksi()).append("\n");
         receipt.append("Kasir         : ").append(sale.getNamaPengguna() == null ? "-" : sale.getNamaPengguna()).append("\n");
         receipt.append("Metode Bayar  : ").append(sale.getMetodePembayaran()).append("\n");
         receipt.append("Status        : ").append(sale.getStatusPenjualan()).append("\n");

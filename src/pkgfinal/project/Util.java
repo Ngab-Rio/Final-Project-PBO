@@ -1,6 +1,7 @@
 package pkgfinal.project;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
@@ -19,7 +20,34 @@ public final class Util {
     private static final DateTimeFormatter DATE_FORMAT
             = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
+    /** Diskon grosir 10% per item. Samakan dengan rumus di stored procedure. */
+    private static final BigDecimal WHOLESALE_DISCOUNT_RATE = new BigDecimal("0.90");
+
+    /** Minimal jumlah per produk untuk transaksi grosir. Samakan dengan init.sql. */
+    public static final int MIN_WHOLESALE_QUANTITY = 5;
+
     private Util() {
+    }
+
+    /**
+     * Harga satuan setelah aturan jenis transaksi. Eceran memakai harga normal,
+     * Grosir memakai diskon 10% (dibulatkan 2 angka desimal) dan hanya berlaku
+     * untuk jumlah minimal {@link #MIN_WHOLESALE_QUANTITY} pcs per produk.
+     */
+    public static BigDecimal calculateUnitPrice(BigDecimal price, String transactionType) {
+        if (price == null) {
+            return BigDecimal.ZERO;
+        }
+        if ("Grosir".equals(transactionType)) {
+            return price.multiply(WHOLESALE_DISCOUNT_RATE).setScale(2, RoundingMode.HALF_UP);
+        }
+        return price;
+    }
+
+    public static BigDecimal calculateSubtotal(BigDecimal price, int quantity, String transactionType) {
+        return calculateUnitPrice(price, transactionType)
+                .multiply(BigDecimal.valueOf(quantity))
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     public static String formatRupiah(BigDecimal value) {

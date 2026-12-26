@@ -28,7 +28,8 @@ public class PenjualanDao {
 
     private static final String BASE_SELECT
             = "SELECT pj.id_penjualan, pj.id_pelanggan, pl.nama_pelanggan, pj.tanggal_penjualan, "
-            + "pj.total_harga, pj.metode_pembayaran, pj.status_penjualan, pj.id_pengguna, pg.nama_pengguna "
+            + "pj.jenis_transaksi, pj.total_harga, pj.metode_pembayaran, pj.status_penjualan, "
+            + "pj.id_pengguna, pg.nama_pengguna "
             + "FROM penjualan pj "
             + "LEFT JOIN pelanggan pl ON pj.id_pelanggan = pl.id_pelanggan "
             + "JOIN pengguna pg ON pj.id_pengguna = pg.id_pengguna ";
@@ -39,13 +40,19 @@ public class PenjualanDao {
      *
      * @return id_penjualan yang baru dibuat
      */
-    public int createSale(Integer customerId, int userId, String paymentMethod,
+    public int createSale(Integer customerId, int userId, String transactionType, String paymentMethod,
             List<ItemKeranjang> items) throws SQLException {
         DaoUtil.require(items != null && !items.isEmpty(), "Keranjang masih kosong.");
+        DaoUtil.require("Eceran".equals(transactionType) || "Grosir".equals(transactionType),
+                "Jenis transaksi harus Eceran atau Grosir.");
         DaoUtil.require(!Util.isBlank(paymentMethod), "Metode pembayaran wajib dipilih.");
         DaoUtil.require(userId > 0, "Sesi pengguna tidak valid, silakan login ulang.");
         for (ItemKeranjang item : items) {
             DaoUtil.require(item.getJumlah() > 0, "Jumlah produk harus lebih dari 0.");
+            if ("Grosir".equals(transactionType)) {
+                DaoUtil.require(item.getJumlah() >= Util.MIN_WHOLESALE_QUANTITY,
+                        "Minimal pembelian grosir adalah " + Util.MIN_WHOLESALE_QUANTITY + " pcs per produk.");
+            }
         }
 
         try (Connection c = Koneksi.getConnection()) {
@@ -53,8 +60,8 @@ public class PenjualanDao {
             try {
                 int saleId;
                 String insertSql = "INSERT INTO penjualan "
-                        + "(id_pelanggan, id_pengguna, tanggal_penjualan, total_harga, metode_pembayaran, status_penjualan) "
-                        + "VALUES (?, ?, NOW(), 0, ?, 'Diproses')";
+                        + "(id_pelanggan, id_pengguna, tanggal_penjualan, jenis_transaksi, total_harga, metode_pembayaran, status_penjualan) "
+                        + "VALUES (?, ?, NOW(), ?, 0, ?, 'Diproses')";
                 try (PreparedStatement ps = c.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
                     if (customerId == null) {
                         ps.setNull(1, Types.INTEGER);
@@ -62,7 +69,8 @@ public class PenjualanDao {
                         ps.setInt(1, customerId);
                     }
                     ps.setInt(2, userId);
-                    ps.setString(3, paymentMethod.trim());
+                    ps.setString(3, transactionType);
+                    ps.setString(4, paymentMethod.trim());
                     ps.executeUpdate();
                     try (ResultSet keys = ps.getGeneratedKeys()) {
                         if (!keys.next()) {
@@ -244,6 +252,7 @@ public class PenjualanDao {
         Timestamp timestamp = rs.getTimestamp("tanggal_penjualan");
         LocalDateTime dateTime = timestamp == null ? null : timestamp.toLocalDateTime();
         sale.setTanggalPenjualan(dateTime);
+        sale.setJenisTransaksi(rs.getString("jenis_transaksi"));
         sale.setTotalHarga(rs.getBigDecimal("total_harga"));
         sale.setMetodePembayaran(rs.getString("metode_pembayaran"));
         sale.setStatusPenjualan(rs.getString("status_penjualan"));
