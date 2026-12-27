@@ -38,6 +38,8 @@
                       <Component id="txtTo" min="-2" pref="100" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="btnShow" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Component id="btnExportExcel" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <Component id="lblFormat" min="-2" max="-2" attributes="0"/>
                   <Group type="102" attributes="0">
@@ -70,6 +72,7 @@
                   <Component id="lblTo" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="txtTo" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnShow" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnExportExcel" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
               <Component id="lblFormat" min="-2" max="-2" attributes="0"/>
@@ -123,6 +126,14 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnShowActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnExportExcel">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Export Excel"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnExportExcelActionPerformed"/>
       </Events>
     </Component>
     <Component class="javax.swing.JLabel" name="lblFormat">
