@@ -4,11 +4,17 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.io.File;
+import java.io.IOException;
 import javax.swing.JOptionPane;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import pkgfinal.project.dao.LaporanDao;
 import pkgfinal.project.dao.PenjualanDao;
 import pkgfinal.project.model.Penjualan;
+import pkgfinal.project.util.ExcelExporter;
+import jxl.write.WriteException;
 
 /**
  * Form laporan penjualan: daftar transaksi, ringkasan pendapatan, produk
@@ -127,6 +133,7 @@ public class FormLaporan extends javax.swing.JFrame {
         lblTo = new javax.swing.JLabel();
         txtTo = new javax.swing.JTextField();
         btnShow = new javax.swing.JButton();
+        btnExportExcel = new javax.swing.JButton();
         lblFormat = new javax.swing.JLabel();
         lblCount = new javax.swing.JLabel();
         lblTotal = new javax.swing.JLabel();
@@ -152,6 +159,9 @@ public class FormLaporan extends javax.swing.JFrame {
 
         btnShow.setText("Tampil");
         btnShow.addActionListener(this::btnShowActionPerformed);
+
+        btnExportExcel.setText("Export Excel");
+        btnExportExcel.addActionListener(this::btnExportExcelActionPerformed);
 
         lblFormat.setText("Format tanggal: yyyy-MM-dd. Ringkasan dihitung dari transaksi berstatus Selesai.");
 
@@ -211,7 +221,9 @@ public class FormLaporan extends javax.swing.JFrame {
                     .addGap(8, 8, 8)
                     .addComponent(txtTo, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGap(8, 8, 8)
-                    .addComponent(btnShow))
+                    .addComponent(btnShow)
+                    .addGap(8, 8, 8)
+                    .addComponent(btnExportExcel))
                 .addComponent(lblFormat)
                 .addGroup(layout.createSequentialGroup()
                     .addComponent(lblCount)
@@ -238,7 +250,8 @@ public class FormLaporan extends javax.swing.JFrame {
                 .addComponent(txtFrom)
                 .addComponent(lblTo)
                 .addComponent(txtTo)
-                .addComponent(btnShow))
+                .addComponent(btnShow)
+                .addComponent(btnExportExcel))
             .addGap(8, 8, 8)
             .addComponent(lblFormat)
             .addGap(4, 4, 4)
@@ -271,6 +284,65 @@ public class FormLaporan extends javax.swing.JFrame {
     }//GEN-LAST:event_btnShowActionPerformed
 
 
+    private void btnExportExcelActionPerformed(java.awt.event.ActionEvent evt) {
+        LocalDate fromDate;
+        LocalDate toDate;
+        try {
+            fromDate = Util.parseDate(txtFrom.getText());
+            toDate = Util.parseDate(txtTo.getText());
+        } catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Format tanggal harus yyyy-MM-dd (contoh: 2026-12-01).",
+                    "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (fromDate.isAfter(toDate)) {
+            JOptionPane.showMessageDialog(this,
+                    "Tanggal 'Dari' tidak boleh setelah tanggal 'Sampai'.",
+                    "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Simpan Laporan Penjualan");
+        chooser.setSelectedFile(new File("Laporan_Penjualan_"
+                + fromDate + "_" + toDate + ".xls"));
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "Excel 97-2003 (*.xls)", "xls"));
+
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File destination = chooser.getSelectedFile();
+        if (!destination.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".xls")) {
+            destination = new File(destination.getParentFile(), destination.getName() + ".xls");
+        }
+
+        try {
+            ExcelExporter.exportReport(
+                    destination,
+                    fromDate.toString(),
+                    toDate.toString(),
+                    lblCount.getText(),
+                    lblTotal.getText(),
+                    lblAverage.getText(),
+                    tblTransaction,
+                    tblBestSelling,
+                    tblMonthly);
+
+            JOptionPane.showMessageDialog(this,
+                    "Laporan berhasil diekspor ke:\n" + destination.getAbsolutePath(),
+                    "Export Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException | WriteException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Gagal mengekspor laporan: " + e.getMessage(),
+                    "Export Gagal", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnExportExcelActionPerformed
+
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
 
@@ -280,6 +352,7 @@ public class FormLaporan extends javax.swing.JFrame {
     private javax.swing.JLabel lblTo;
     private javax.swing.JTextField txtTo;
     private javax.swing.JButton btnShow;
+    private javax.swing.JButton btnExportExcel;
     private javax.swing.JLabel lblFormat;
     private javax.swing.JLabel lblCount;
     private javax.swing.JLabel lblTotal;
