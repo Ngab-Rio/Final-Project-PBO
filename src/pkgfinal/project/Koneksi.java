@@ -20,7 +20,7 @@ public final class Koneksi {
 
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/projek_oop";
     private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASSWORD = "aDRIANTE20.";
+    private static final String DEFAULT_PASSWORD = "";
 
     private static final Map<String, String> DOT_ENV_VALUES = loadDotEnv();
 
